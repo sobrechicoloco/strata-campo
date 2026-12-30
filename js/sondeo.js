@@ -19,7 +19,9 @@ function porCapas(h) {
       if (!q.est || !d.estratos.some(e => e.id === q.est)) q.est = capaDe(d, q.prof)?.id || '';
     });
     const uno = (d.metodo || []).length === 1 ? d.metodo[0] : '';
-    d.estratos.forEach(e => {
+    d.estratos.forEach((e, i) => {
+      const n = alDiaE(e, i, d === h);
+      if (n) d.notas = [d.notas, n].filter(Boolean).join(' ');
       e.perf ||= uno;
       e.esp ??= '';
       e.w ??= '';
@@ -157,7 +159,7 @@ const resumenC = (d, e) => {
   const ms = d.muestras.filter(m => m.est === e.id),
     nf = d.fotos.filter(f => f.est === e.id).length,
     sp = d.spt.filter(s => s.est === e.id);
-  return `<i style="${e.color ? 'background:' + e.color.hex : ''}"></i><span><b>${e.de === '' ? '?' : nz(e.de)} a ${e.a === '' ? '?' : nz(e.a)} m</b>${e.de !== '' && e.a !== '' ? ` (${nz(espesor(e))} m)` : ''} ${H([e.lito || 'Sin litología', e.sucs].filter(Boolean).join(', '))}<br><span class="mu">${H([e.color ? e.color.codigo : 'color pendiente', e.moteo === 'Sin moteado' ? 'sin moteado' : e.moteo ? 'moteado ' + (e.mot?.codigo || 'pendiente') : '', humT(e)].filter(Boolean).join(', '))}</span><br><span class="mu">${H([e.perf || 'Perforación pendiente', sp.length ? 'SPT: ' + sp.map(s => (Nde(s) ? (s.rech ? 'rechazo' : 'N = ' + Nde(s)) : 'pendiente')).join(', ') : '', ms.length ? ms.map(m => [m.n, m.tipo].filter(Boolean).join(' ')).join(', ') : e.toma === 'No' ? 'Sin muestra' : 'Muestra pendiente', nf === 1 ? '1 foto' : nf + ' fotos'].filter(Boolean).join('; '))}</span></span>`;
+  return `<i style="${e.color ? 'background:' + e.color.hex : ''}"></i><span><b>${e.de === '' ? '?' : nz(e.de)} a ${e.a === '' ? '?' : nz(e.a)} m</b>${e.de !== '' && e.a !== '' ? ` (${nz(espesor(e))} m)` : ''} ${H([litoT(e) || 'Sin litología', e.sucs].filter(Boolean).join(', '))}<br><span class="mu">${H([e.color ? e.color.codigo : 'color pendiente', e.moteo === 'Sin moteado' ? 'sin moteado' : e.moteo ? 'moteado ' + (e.mot?.codigo || 'pendiente') : '', humT(e)].filter(Boolean).join(', '))}</span><br><span class="mu">${H([e.perf || 'Perforación pendiente', sp.length ? 'SPT: ' + sp.map(s => (Nde(s) ? (s.rech ? 'rechazo' : 'N = ' + Nde(s)) : 'pendiente')).join(', ') : '', ms.length ? ms.map(m => [m.n, m.tipo].filter(Boolean).join(' ')).join(', ') : e.toma === 'No' ? 'Sin muestra' : 'Muestra pendiente', nf === 1 ? '1 foto' : nf + ' fotos'].filter(Boolean).join('; '))}</span></span>`;
 };
 const totalC = d => {
   const f = fondo(d),
@@ -201,7 +203,7 @@ const capaHTML = (d, e, i) => {
     ms = d.muestras.map((m, j) => [m, j]).filter(([m]) => m.est === e.id);
   return `<details class="card" data-p="${e.id}" ${abiertos.has(e.id) ? 'open' : ''}><summary class="capa"><b class="ne">${i + 1}</b><span class="rc" id="rc${e.id}">${resumenC(d, e)}</span></summary>
    ${chips('Tipo de perforación en este estrato', r + 'perf', OP.metodo)}<div class="g3">${cam('De (m)', r + 'de', 'num')}${cam('A (m)', r + 'a', 'num')}<label class="fld"><span>o espesor (m)</span><input data-k="${r}esp" type="number" inputmode="decimal" step="any" value="${H(espesor(e))}"></label></div>
-   <div class="g2">${selo('Litología', r + 'lito', OP.lito)}${selo('Fábrica', r + 'fabrica', OP.fabrica)}</div>${campoSUCS(e, i)}${selo('Consistencia o compacidad', r + 'consis', OP.consis)}<button class="btn" data-a="ayudaC">Cómo saber la consistencia</button>
+   ${campoSUCS(e, i)}${campoLito(e, r)}${campoFab(e, i)}${selo('Consistencia o compacidad', r + 'consis', OP.consis)}<button class="btn" data-a="ayudaC">Cómo saber la consistencia</button>
    ${chips('Humedad a la vista y al tacto', r + 'humedad', OP.humedad)}<button class="btn" data-a="ayudaH">Cómo saber la humedad</button><div class="sep">${chips('Plasticidad', r + 'plast', OP.plast)}</div>${descCompleta(e, r)}${opcionales(e, r)}
    <label class="fld"><span>Descripción (tamaño de grano, matriz, raíces, rellenos, olor)</span><textarea data-k="${r}desc">${H(e.desc)}</textarea></label>
    <h3>Color</h3>${colorHTML(i, 'color', 'Color del suelo')}${galeria(d, null, f => f.est === e.id && f.tipo === 'color' && f.k !== 'mot')}${chips('Moteado', r + 'moteo', ['Sin moteado', 'Con moteado'])}${e.moteo === 'Con moteado' ? colorHTML(i, 'mot', 'Color del moteado') + galeria(d, null, f => f.est === e.id && f.tipo === 'color' && f.k === 'mot') + cam('Moteado (% del área)', r + 'motPct', 'num') : ''}

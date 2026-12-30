@@ -173,7 +173,7 @@ const FINOS = {
 };
 const PRUEBAS = ['plast', 'ten', 'agua', 'seco'];
 /* r: respuestas. Devuelve la siguiente pregunta {p} o el resultado {s:[símbolos posibles, el primero es el propuesto]} */
-function pasoSUCS(r, lito = '') {
+function pasoSUCS(r, origen = '') {
   if (r.base === undefined) return { p: 'base' };
   if (r.base === 'PT') return { s: ['PT'] };
   if (r.base === 'F') {
@@ -195,7 +195,7 @@ function pasoSUCS(r, lito = '') {
       if (r.seda) s = s.filter(x => x[0] === r.seda);
     }
     // criterio propio, no de la norma: la ceniza volcánica suele comportarse como limo elástico
-    if (lito === 'Ceniza volcánica') s.sort((a, b) => (b === 'MH') - (a === 'MH'));
+    if (origen === 'Ceniza volcánica') s.sort((a, b) => (b === 'MH') - (a === 'MH'));
     return { s, n: h.length, de: r.plast === 'no' ? 3 : 4, parcial: mx < h.length };
   }
   if (r.finos === undefined) return { p: 'finos' };
@@ -260,13 +260,8 @@ function nombreSUCS(e) {
     doble = / con (limo|arcilla)$/.test(n);
   return n + (doble ? (c.length ? ', ' : '') : ' con ') + c.join(', ') + (c.length || doble ? ' y ' : '') + u;
 }
-const LITO_BASE = { Grava: 'G', Arena: 'S', Limo: 'F', Arcilla: 'F' };
+const LITO_BASE = { Grava: 'G', Arena: 'S', Limo: 'F', Arcilla: 'F', 'Suelo orgánico': 'F', Turba: 'PT' };
 const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
-/* la litología no siempre coincide con el símbolo: avisa para revisar */
-const chocaSUCS = e => {
-  const g = { Grava: /^G/, Arena: /^S/, Limo: /^(M|O|CL-ML|CL\/ML)/, Arcilla: /^(C|O|ML\/CL)/ }[e.lito];
-  return !!g && !!e.sucs && !g.test(e.sucs);
-};
 /* ---- descripción completa: lista de la tabla 102-13 ---- */
 const OPV = {
   seco: ['Nula', 'Baja', 'Media', 'Alta', 'Muy alta'],
@@ -323,10 +318,10 @@ function descVisual(e) {
   const v = e.v || {},
     t = [],
     p = pctV(e),
-    min = x => x.toLowerCase(),
-    gen = !e.sucs || !LITO_BASE[e.lito];
-  if (gen && e.lito) t.push(e.lito + (e.fabrica ? ` (${min(e.fabrica)})` : ''));
-  if (e.sucs) t.push(`${mayus(nombreSUCS(e))}, ${e.sucs}${!gen && e.fabrica ? ` (${min(e.fabrica)})` : ''}`);
+    min = x => x.toLowerCase();
+  if (e.sucs || e.lito) t.push(e.sucs ? `${mayus(nombreSUCS(e))}, ${e.sucs}` : e.lito);
+  if (e.origen) t.push(t.length ? `Origen: ${min(e.origen)}` : e.origen);
+  if (e.fabrica?.length) t.push(`Fábrica: ${min(fabT(e))}`);
   if (p)
     t.push(
       'Cerca de ' +
@@ -384,6 +379,9 @@ function revisarVisual(e) {
     }
     if (p.f >= 45 && p.f <= 55 && !s.includes('/')) a.push('está cerca del 50 % de finos. Confirme la estimación.');
   }
+  const fina = OP.consis['Suelo fino'].includes(e.consis);
+  if (s && s !== 'PT' && e.consis && !s.includes('/') && fina !== esFino(s))
+    a.push(`«${e.consis}» es para suelo ${fina ? 'fino' : 'granular'}, y el símbolo es ${s}.`);
   if (s === 'ML' && ['Media', 'Alta'].includes(e.plast))
     a.push(`dice ML, pero la plasticidad descrita es ${e.plast.toLowerCase()}.`);
   if (e.color && e.humedad === 'Seca')
@@ -396,7 +394,7 @@ function gruposSinMuestra(L) {
   L.filter(h => esS(h) && h.inicio).forEach(h =>
     h.estratos.forEach((e, i) => {
       if (!e.sucs) return;
-      const k = LITO_BASE[e.lito] || !e.lito ? e.sucs : `${e.sucs} de ${e.lito.toLowerCase()}`,
+      const k = e.origen ? `${e.sucs} de ${e.origen.toLowerCase()}` : e.sucs,
         g = (G[k] ??= { L: [], m: false });
       g.L.push(`${numH(h)} estrato ${i + 1}`);
       if (h.muestras.some(m => m.est === e.id)) g.m = true;
@@ -410,7 +408,9 @@ function gruposSinMuestra(L) {
 const filaSUCS = (v, t, a) =>
   `<button class="fila" data-t="${v}"><b>${t}</b>${a ? `<span class="mu">${a}</span>` : ''}</button>`;
 const campoSUCS = (e, i) =>
-  `<div class="fld sucs"><span>Clasificación visual (SUCS)</span>${e.sucs ? `<p><b>${H(e.sucs)}</b>, ${H(nombreSUCS(e))}${e.sim ? `<br><span class="mu">Similar a ${H(e.sim.t)}</span>` : ''}</p>` : ''}<div class="row"><button class="btn" data-a="sucs" data-i="${i}">${e.sucs ? 'Identificar otra vez' : 'Identificar paso a paso'}</button><button class="btn" data-a="sucsLista" data-i="${i}">Ya sé el símbolo</button><button class="btn" data-a="sucsIgual" data-i="${i}">Igual a otro estrato</button></div></div>`;
+  e.lito === 'Roca' && !e.sucs
+    ? '<p class="mu">La roca no lleva símbolo SUCS. Si se deshace con la mano, clasifíquela como suelo residual.</p>'
+    : `<div class="fld sucs"><span>Clasificación visual (SUCS)</span>${e.sucs ? `<p><b>${H(e.sucs)}</b>, ${H(nombreSUCS(e))}${e.sim ? `<br><span class="mu">Similar a ${H(e.sim.t)}</span>` : ''}</p>` : ''}<div class="row"><button class="btn" data-a="sucs" data-i="${i}">${e.sucs ? 'Identificar otra vez' : 'Identificar paso a paso'}</button><button class="btn" data-a="sucsLista" data-i="${i}">Ya sé el símbolo</button><button class="btn" data-a="sucsIgual" data-i="${i}">Igual a otro estrato</button></div></div>`;
 /* mediciones que no son obligatorias */
 const opcionales = (e, r) => {
   const n = [e.w, e.penetro, e.dmax].filter(v => !vacio(v)).length,
@@ -445,12 +445,17 @@ Object.assign(A, {
     const e = cur.estratos[b.dataset.i],
       r = {},
       pila = [];
-    if (LITO_BASE[e.lito]) {
+    // si ya hay símbolo se empieza de cero; si no, se parte de la litología escogida
+    if (!e.sucs && LITO_BASE[e.lito]) {
       r.base = LITO_BASE[e.lito];
       pila.push('base');
+      if (e.lito === 'Suelo orgánico') {
+        r.org = 'si';
+        pila.push('org');
+      }
     }
     for (;;) {
-      const q = pasoSUCS(r, e.lito),
+      const q = pasoSUCS(r, e.origen),
         atras = pila.length
           ? [
               ['Cancelar', null],
@@ -484,10 +489,9 @@ Object.assign(A, {
         r[q.p] = v.slice(2);
         pila.push(q.p);
       } else {
-        e.sucs = v.slice(2);
+        ponerSUCS(e, v.slice(2));
         e.sucsR = { ...r };
         delete e.sim;
-        if (!e.lito) e.lito = { G: 'Grava', S: 'Arena', M: 'Limo', C: 'Arcilla' }[e.sucs[0]] || '';
         // las pruebas quedan anotadas en la descripción
         if (r.plast) e.plast = sucsAR.plast[r.plast];
         for (const k of ['seco', 'agua', 'ten']) if (r[k]) e.v[k] = sucsAR[k][r[k]];
@@ -520,7 +524,7 @@ Object.assign(A, {
         : [['Cerrar', null]],
     );
     if (!v) return;
-    e.sucs = v === 'quitar' ? '' : v;
+    ponerSUCS(e, v === 'quitar' ? '' : v);
     delete e.sucsR;
     delete e.sim;
     guardar();
@@ -541,7 +545,7 @@ Object.assign(A, {
     if (!v) return;
     const o = L[+v.slice(2)];
     if (
-      (e.sucs || e.desc || llenosV(e.v)) &&
+      (e.sucs || e.desc || e.fabrica.length || llenosV(e.v)) &&
       !(await dialogo(
         '<h2>¿Reemplazar lo que ya escribió?</h2><p>Se cambian la clasificación y la descripción de este estrato.</p>',
         [
@@ -551,7 +555,9 @@ Object.assign(A, {
       ))
     )
       return;
-    for (const k of ['lito', 'fabrica', 'sucs', 'plast', 'desc']) e[k] = o.x[k];
+    for (const k of ['origen', 'plast', 'desc', 'fabE']) e[k] = o.x[k];
+    ponerSUCS(e, o.x.sucs);
+    e.fabrica = [...o.x.fabrica];
     e.v = structuredClone(o.x.v || nuevoV());
     if (o.x.sucsR) e.sucsR = { ...o.x.sucsR };
     else delete e.sucsR;

@@ -146,7 +146,9 @@ function visitaPDF(d, sond) {
       const s = sond[ip * 8 + i];
       caja(A0, y, 28, 13.6, GL, null);
       if (s) {
-        const ll = s.estratos.filter(e => e.lito === 'Relleno antrópico').reduce((a, e) => a + (+e.a - +e.de || 0), 0),
+        const ll = s.estratos
+            .filter(e => e.origen === 'Relleno antrópico')
+            .reduce((a, e) => a + (+e.a - +e.de || 0), 0),
           ps = d.puntos
             .filter(p => p.rel === 's:' + s.id)
             .map(p => p.cod)

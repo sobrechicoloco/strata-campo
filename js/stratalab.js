@@ -1,5 +1,5 @@
 /* Intercambio con StrataLab. Al cambiar el esquema, suba ESQUEMA y actualice README.md */
-const ESQUEMA = '0.13';
+const ESQUEMA = '0.14';
 const num = v => (v === '' || v == null || isNaN(v) ? null : +v);
 function aJSON(p, L) {
   const KG = 98.0665,
@@ -166,7 +166,9 @@ function aJSON(p, L) {
           espesor: num(espesor(e)),
           perforacion: e.perf || null,
           litologia: e.lito || null,
-          fabrica: e.fabrica || null,
+          origen_geologico: e.origen || null,
+          fabrica: e.fabrica || [],
+          fabrica_espesor_mm: num(e.fabE),
           sucs_visual: e.sucs || null,
           sucs_nombre: nombreSUCS(e) || null,
           sucs_norma: e.sucs ? NORMA_VISUAL + ' (visual y manual)' : null,
@@ -272,17 +274,20 @@ function revisar(d) {
       );
     if (!vacio(e.w) && !e.wm) a.push(t + 'tiene humedad medida, pero no dice con qué.');
     if (+e.w < 0) f.push(t + 'la humedad medida no puede ser negativa.');
-    if (!e.lito) f.push(t + 'falta la litología.');
+    if (!e.lito && !SIN_LITO.includes(e.origen)) f.push(t + 'falta la litología. Sale al clasificar el suelo.');
     if (!e.humedad) f.push(t + 'falta la humedad; sin ella el color no es comparable.');
     if (!e.color) a.push(t + 'no tiene color Munsell.');
     if (!e.moteo) a.push(t + 'no dice si tiene moteado.');
     if (e.moteo === 'Con moteado' && !e.mot) a.push(t + 'falta el color del moteado.');
     if (!e.toma) a.push(t + 'no dice si se tomó muestra.');
     if (!d.fotos.some(f => f.est === e.id)) a.push(t + 'no tiene fotos.');
-    if (!e.sucs && !['Relleno antrópico', 'Capa vegetal', 'Roca'].includes(e.lito))
-      a.push(t + 'falta la clasificación visual.');
-    if (chocaSUCS(e)) a.push(t + `dice ${e.lito.toLowerCase()}, pero el SUCS es ${e.sucs + ', ' + baseSUCS(e.sucs)}.`);
-    revisarVisual(e).forEach(x => a.push(t + x));
+    if (!e.sucs && e.lito !== 'Roca' && !SIN_LITO.includes(e.origen)) a.push(t + 'falta la clasificación visual.');
+    if (e.sucs && e.lito !== litoDe(e.sucs))
+      f.push(
+        t +
+          `la litología dice ${e.lito.toLowerCase() || 'nada'}, y el SUCS es ${e.sucs}. Quite el símbolo o clasifique otra vez.`,
+      );
+    [...revisarVisual(e), ...revisarFab(e)].forEach(x => a.push(t + x));
     if (e.sucs === 'CH' && ['No plástica', 'Baja', 'Media'].includes(e.plast))
       a.push(t + `dice CH (plasticidad alta), pero la plasticidad descrita es ${e.plast.toLowerCase()}.`);
     if (e.sucs === 'CL' && e.plast === 'Alta') a.push(t + 'dice CL, pero la plasticidad descrita es alta.');

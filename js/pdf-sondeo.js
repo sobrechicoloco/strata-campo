@@ -119,7 +119,7 @@ function hacerPDF(d) {
       [nz(e.de)],
       [nz(e.a)],
       W(e.sucs || '', 34, 7, 1),
-      W([e.lito, e.fabrica].filter(Boolean).join(' / '), 67, 6.3),
+      W([litoT(e), fabT(e)].filter(Boolean).join(' / '), 67, 6.3),
       W(col, 56, 6.3),
       W(con, 59, 6.3),
       W(desc, 203, 6.5),
@@ -394,6 +394,24 @@ function hacerPDF(d) {
           P.line(x + j, y + k, x + j + 6, y + k - 4);
           P.circle(x + j + 10, y + k - 2, 0.5, 'F');
         }
+    else if (m === 'Suelo orgánico')
+      for (let k = 2; k < h + 9; k += 8, r++) {
+        P.line(x, y + k, x + w, y + k);
+        for (let j = 4 + (r % 2) * 5; j < w; j += 10) P.circle(x + j, y + k + 4, 1.1, 'F');
+      }
+    else if (m === 'Depósito aluvial')
+      for (let k = 5; k < h + 4; k += 9, r++)
+        for (let j = 6 + (r % 2) * 5; j < w + 4; j += 12) P.ellipse(x + j, y + k, 3.6, 1.7, 'S');
+    else if (m === 'Depósito coluvial')
+      for (let k = 7; k < h + 6; k += 9, r++)
+        for (let j = 5 + (r % 2) * 5; j < w + 4; j += 12)
+          P.triangle(x + j - 3, y + k, x + j + 3, y + k - 1, x + j - 0.5, y + k - 5, 'S');
+    else if (m === 'Turba')
+      for (let k = 5; k < h + 4; k += 7, r++)
+        for (let j = 1 + (r % 2) * 6; j < w; j += 12) {
+          P.line(x + j, y + k, x + j + 7, y + k);
+          P.line(x + j + 1.5, y + k + 2, x + j + 5.5, y + k + 2);
+        }
     else if (m === 'Roca')
       for (let k = 0; k < h; k += 8, r++) {
         P.line(x, y + k, x + w, y + k);
@@ -485,7 +503,10 @@ function hacerPDF(d) {
         const e = n.e,
           a = Yz(+e.de),
           b = Yz(+e.a);
-        trama(e.lito, cx[1], a, 40, b - a);
+        if (e.lito && e.origen) {
+          trama(e.lito, cx[1], a, 28, b - a);
+          trama(e.origen, cx[1] + 28, a, 12, b - a);
+        } else trama(e.lito || e.origen, cx[1], a, 40, b - a);
         n.t.slice(0, Math.floor((hs[i] - 2) / 9.4)).forEach((v, j) => T(cx[5] + 4, y + 11 + j * 9.4, v, 8));
         T((cx[6] + cx[7]) / 2, y + 11, e.sucs || '', 8.5, 1, TX, 'center');
         let q = y + 5;
@@ -563,7 +584,7 @@ function hacerPDF(d) {
       T(
         A,
         713,
-        'Barra llena: muestra inalterada. Barra vacía: muestra alterada. N de campo, sin corregir; barra gris: tramo del SPT. Escala vertical proporcional en el perfil.',
+        'Barra llena: muestra inalterada. Barra vacía: muestra alterada. N de campo, sin corregir; barra gris: tramo del SPT. Escala vertical proporcional en el perfil. Franja derecha del perfil: origen.',
         7,
         2,
         MU,
