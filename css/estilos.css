@@ -776,3 +776,17 @@ dialog::backdrop {
     transition: none;
   }
 }
+
+/* SUCS y mediciones opcionales */
+.sucs p {
+  margin: 4px 0 8px;
+}
+.opc {
+  margin: 14px 0;
+  padding: 4px 12px;
+  border: 1px solid var(--l);
+  border-radius: 8px;
+}
+.opc > summary {
+  padding: 8px 0;
+}
