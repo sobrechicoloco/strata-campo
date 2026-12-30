@@ -51,6 +51,7 @@ El repositorio es público. No suba respaldos, archivos de StrataLab, PDF de cli
 | `js/revision.js` | Qué falta y qué revisar; mínimos de la NSR-10 |
 | `js/pantallas.js` | Pantallas de inicio, proyecto, plan e hito |
 | `js/sondeo.js` | Estratos, muestras y SPT |
+| `js/fabrica.js` | Litología amarrada al SUCS, origen y guía de fábrica |
 | `js/sucs.js` | Clasificación visual INV E-102: paso a paso, nombre del suelo, descripción y suelos similares |
 | `js/navegacion.js` | Botón Atrás, planear, registrar y exportar |
 | `js/respaldo.js` | Importar respaldos y convertir datos viejos |
