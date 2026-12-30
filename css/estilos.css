@@ -790,3 +790,12 @@ dialog::backdrop {
 .opc > summary {
   padding: 8px 0;
 }
+
+/* lista de fábricas */
+.chk.op {
+  display: flex;
+  align-items: flex-start;
+}
+.chk.op input {
+  flex: none;
+}
