@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Strata Campo</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#1b4332" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/estilos.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header><img id="logo" src="img/logo.png" alt="Strata Andina" /></header>
+      <main id="v"></main>
+    </div>
+    <div id="bar" hidden>
+      <div class="row">
+        <button class="btn" data-a="volver">Volver</button><span id="est" aria-live="polite"></span
+        ><button class="btn" data-a="revisar">Revisar</button
+        ><button class="btn pri" id="bpdf" data-a="pdf">PDF</button>
+      </div>
+    </div>
+    <div id="lc" hidden></div>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      // Si al subir la app faltó un archivo, lo dice en pantalla
+      addEventListener(
+        'error',
+        e => {
+          const u = e.target?.src || e.target?.href;
+          if (u) {
+            const p = document.createElement('p');
+            p.className = 'nota mal';
+            p.textContent = 'Falta el archivo ' + u.replace(/^.*?\/(?=(js|css|datos|img)\/)/, '');
+            document.querySelector('header').after(p);
+          }
+        },
+        true,
+      );
+    </script>
+    <!-- El orden importa: cada archivo usa lo que definen los anteriores -->
+    <script src="js/lib/jspdf.umd.min.js"></script>
+    <script src="js/version.js"></script>
+    <script src="datos/munsell.js"></script>
+    <script src="js/configuracion.js"></script>
+    <script src="js/recursos.js"></script>
+    <script src="js/color.js"></script>
+    <script src="js/pdf-sondeo.js"></script>
+    <script src="js/stratalab.js"></script>
+    <script src="js/base.js"></script>
+    <script src="js/lectura-color.js"></script>
+    <script src="js/acciones.js"></script>
+    <script src="js/hitos.js"></script>
+    <script src="js/pdf-visita.js"></script>
+    <script src="js/gps.js"></script>
+    <script src="js/proyecto.js"></script>
+    <script src="js/revision.js"></script>
+    <script src="js/pantallas.js"></script>
+    <script src="js/sondeo.js"></script>
+    <script src="js/navegacion.js"></script>
+    <script src="js/respaldo.js"></script>
+    <script src="js/declinacion.js"></script>
+    <script src="js/orientacion.js"></script>
+    <script src="js/medir-foto.js"></script>
+    <script src="js/camara-nivel.js"></script>
+    <script src="js/inicio.js"></script>
+  </body>
+</html>
