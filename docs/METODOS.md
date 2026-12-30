@@ -11,6 +11,15 @@ Fichas: renotación Munsell (biblioteca `colour-science`), interpolada donde no 
 
 Tolerancia entre fotos (provisional): hasta 2, repetible; de 2 a 4, dudosa; más de 4, repetir. Se cambia en `TOL`, en `js/color.js`.
 
+## Clasificación visual (INV E-102-13)
+- Las preguntas, los nombres y los límites salen de las figuras 102-1 y 102-2 y de las tablas 102-8 a 102-12.
+- Suelo fino: 50 % o más de finos. Se comparan plasticidad, tenacidad, dilatancia y resistencia seca con la tabla 102-12. Si cuadran con limo y con arcilla, pregunta si se seca rápido y queda suave (13.7.4).
+- Suelo grueso: hasta 5 % de finos, símbolo simple; cerca de 10 %, doble; 15 % o más, `M` o `C`.
+- El nombre lleva «con arena», «arenosa», «con guijarros», según las cantidades. Si se escriben los porcentajes, mandan sobre las respuestas.
+- «Igual a otro estrato» aplica los numerales 4.5 y 4.6: describir uno completo y relacionar los parecidos. La revisión del proyecto avisa qué suelo no tiene ninguna muestra.
+- El PDF aclara que la clasificación es visual, como exige el numeral 15.2.
+- Criterio propio, no de la norma: en ceniza volcánica, si las pruebas empatan, propone primero `MH`.
+
 ## Azimut e inclinación con el celular
 - Grietas: rumbo. Movimientos: dirección. Relieve y taludes: inclinación y dirección apoyando el celular en la cara, o solo inclinación mirando de lado.
 - Son 3 lecturas de 3 segundos. Si el celular se mueve más de 1,5°, la lectura se descarta. Si las lecturas difieren más de 5° en azimut o 2° en inclinación, el dato queda como dudoso. Son tolerancias provisionales.
