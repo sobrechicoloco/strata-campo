@@ -55,6 +55,10 @@ function sanear(d) {
   } else {
     d.estratos.forEach(e => {
       e.id = limpId(e.id);
+      if (e.sucs && !validoSUCS(e.sucs)) e.sucs = '';
+      e.v = limpiarV(e.v);
+      if (e.sim) e.sim = { h: limpId(e.sim.h), e: limpId(e.sim.e), t: String(e.sim.t || '') };
+      if (e.sucsR) e.sucsR = limpiarSUCS(e.sucsR);
       for (const k of ['color', 'mot']) {
         const c = e[k];
         if (c) {

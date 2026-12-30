@@ -135,6 +135,7 @@ const nuevoE = () => {
     consis: '',
     penetro: '',
     desc: '',
+    v: nuevoV(),
     color: null,
     moteo: '',
     mot: null,

@@ -1,5 +1,5 @@
 /* Intercambio con StrataLab. Al cambiar el esquema, suba ESQUEMA y actualice README.md */
-const ESQUEMA = '0.11';
+const ESQUEMA = '0.13';
 const num = v => (v === '' || v == null || isNaN(v) ? null : +v);
 function aJSON(p, L) {
   const KG = 98.0665,
@@ -160,6 +160,7 @@ function aJSON(p, L) {
         notas: d.notas || null,
         estratos: E.map(e => ({
           id: ide(e),
+          uuid: e.id,
           techo: num(e.de),
           base: num(e.a),
           espesor: num(espesor(e)),
@@ -167,6 +168,11 @@ function aJSON(p, L) {
           litologia: e.lito || null,
           fabrica: e.fabrica || null,
           sucs_visual: e.sucs || null,
+          sucs_nombre: nombreSUCS(e) || null,
+          sucs_norma: e.sucs ? NORMA_VISUAL + ' (visual y manual)' : null,
+          sucs_metodo: e.sucs ? (e.sim ? 'por similitud' : e.sucsR ? 'paso a paso' : 'directo') : null,
+          similar_a: e.sim ? { sondeo: e.sim.h, uuid_estrato: e.sim.e } : null,
+          sucs_respuestas: e.sucsR || null,
           humedad: e.humedad || null,
           humedad_campo_pct: num(e.w),
           humedad_campo_metodo: (e.w !== '' && e.wm) || null,
@@ -174,7 +180,9 @@ function aJSON(p, L) {
           plasticidad: e.plast || null,
           penetrometro_kPa: num(e.penetro) === null ? null : +(e.penetro * KG).toFixed(1),
           dmax_mm: num(e.dmax),
+          visual: visualJSON(e.v),
           descripcion: e.desc || null,
+          descripcion_completa: descVisual(e) || null,
           color: col(e.color),
           moteado_presente: e.moteo ? e.moteo === 'Con moteado' : null,
           moteado: e.mot ? { ...col(e.mot), porcentaje: num(e.motPct) } : null,
@@ -271,7 +279,10 @@ function revisar(d) {
     if (e.moteo === 'Con moteado' && !e.mot) a.push(t + 'falta el color del moteado.');
     if (!e.toma) a.push(t + 'no dice si se tomó muestra.');
     if (!d.fotos.some(f => f.est === e.id)) a.push(t + 'no tiene fotos.');
-    if (!e.sucs && !['Relleno antrópico', 'Capa vegetal', 'Roca'].includes(e.lito)) a.push(t + 'falta el SUCS visual.');
+    if (!e.sucs && !['Relleno antrópico', 'Capa vegetal', 'Roca'].includes(e.lito))
+      a.push(t + 'falta la clasificación visual.');
+    if (chocaSUCS(e)) a.push(t + `dice ${e.lito.toLowerCase()}, pero el SUCS es ${e.sucs + ', ' + baseSUCS(e.sucs)}.`);
+    revisarVisual(e).forEach(x => a.push(t + x));
     if (e.sucs === 'CH' && ['No plástica', 'Baja', 'Media'].includes(e.plast))
       a.push(t + `dice CH (plasticidad alta), pero la plasticidad descrita es ${e.plast.toLowerCase()}.`);
     if (e.sucs === 'CL' && e.plast === 'Alta') a.push(t + 'dice CL, pero la plasticidad descrita es alta.');
@@ -338,4 +349,25 @@ function revisar(d) {
   });
   if (!d.firmaP) a.push('Falta la firma del profesional responsable.');
   return { f, a };
+}
+/* porcentajes, granos, finos y olor de la descripción visual */
+function visualJSON(v = {}) {
+  const t = x => (vacio(x) ? null : x);
+  return {
+    grava_pct: num(v.g),
+    arena_pct: num(v.a),
+    finos_pct: num(v.f),
+    tamanos_grava: v.tg || [],
+    tamanos_arena: v.ta || [],
+    angulosidad: v.ang || [],
+    forma: t(v.forma),
+    dureza: t(v.dur),
+    mayores_75mm: v.gui || [],
+    resistencia_seca: t(v.seco),
+    dilatancia: t(v.agua),
+    tenacidad: t(v.ten),
+    olor: t(v.olor),
+    cementacion: t(v.cem),
+    reaccion_hcl: t(v.hcl),
+  };
 }

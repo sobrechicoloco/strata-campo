@@ -63,6 +63,7 @@ function revisarP(p = P, L = HS) {
     });
   }
   if (!p.resp?.nombre) f.push('Falta el responsable. Escríbalo en la pantalla inicial, en Ajustes.');
+  gruposSinMuestra(L).forEach(x => a.push(x));
   if (p.rev.redes === 'Sí')
     a.push(
       'Hay redes en los sitios de perforación. Confirme su ubicación con la empresa de servicios antes de perforar.',

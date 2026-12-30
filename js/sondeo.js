@@ -24,6 +24,7 @@ function porCapas(h) {
       e.esp ??= '';
       e.w ??= '';
       e.dmax ??= '';
+      e.v ??= nuevoV();
       e.wm ||= '';
       e.moteo ||= e.mot ? 'Con moteado' : '';
       e.toma ||= '';
@@ -200,8 +201,8 @@ const capaHTML = (d, e, i) => {
     ms = d.muestras.map((m, j) => [m, j]).filter(([m]) => m.est === e.id);
   return `<details class="card" data-p="${e.id}" ${abiertos.has(e.id) ? 'open' : ''}><summary class="capa"><b class="ne">${i + 1}</b><span class="rc" id="rc${e.id}">${resumenC(d, e)}</span></summary>
    ${chips('Tipo de perforación en este estrato', r + 'perf', OP.metodo)}<div class="g3">${cam('De (m)', r + 'de', 'num')}${cam('A (m)', r + 'a', 'num')}<label class="fld"><span>o espesor (m)</span><input data-k="${r}esp" type="number" inputmode="decimal" step="any" value="${H(espesor(e))}"></label></div>
-   <div class="g2">${selo('Litología', r + 'lito', OP.lito)}${selo('Fábrica', r + 'fabrica', OP.fabrica)}${selo('SUCS visual', r + 'sucs', OP.sucs)}${selo('Consistencia o compacidad', r + 'consis', OP.consis)}</div>
-   ${chips('Humedad a la vista y al tacto', r + 'humedad', OP.humedad)}<button class="btn" data-a="ayudaH">Cómo saber la humedad</button><div class="g2 sep">${cam('Humedad medida en campo, w (%)', r + 'w', 'num')}${selo('Cómo la midió', r + 'wm', OP.wm)}</div>${chips('Plasticidad', r + 'plast', OP.plast)}<div class="g2">${cam('Penetrómetro de bolsillo, qp (kg/cm²)', r + 'penetro', 'num')}${cam('Tamaño máximo, Dmax (mm)', r + 'dmax', 'num')}</div>
+   <div class="g2">${selo('Litología', r + 'lito', OP.lito)}${selo('Fábrica', r + 'fabrica', OP.fabrica)}</div>${campoSUCS(e, i)}${selo('Consistencia o compacidad', r + 'consis', OP.consis)}<button class="btn" data-a="ayudaC">Cómo saber la consistencia</button>
+   ${chips('Humedad a la vista y al tacto', r + 'humedad', OP.humedad)}<button class="btn" data-a="ayudaH">Cómo saber la humedad</button><div class="sep">${chips('Plasticidad', r + 'plast', OP.plast)}</div>${descCompleta(e, r)}${opcionales(e, r)}
    <label class="fld"><span>Descripción (tamaño de grano, matriz, raíces, rellenos, olor)</span><textarea data-k="${r}desc">${H(e.desc)}</textarea></label>
    <h3>Color</h3>${colorHTML(i, 'color', 'Color del suelo')}${galeria(d, null, f => f.est === e.id && f.tipo === 'color' && f.k !== 'mot')}${chips('Moteado', r + 'moteo', ['Sin moteado', 'Con moteado'])}${e.moteo === 'Con moteado' ? colorHTML(i, 'mot', 'Color del moteado') + galeria(d, null, f => f.est === e.id && f.tipo === 'color' && f.k === 'mot') + cam('Moteado (% del área)', r + 'motPct', 'num') : ''}
    <h3>Fotos del suelo</h3><div class="row">${subir('suelo', 'Agregar foto del suelo', `data-e="${e.id}"`)}${btnNivel('suelo', `data-e="${e.id}"`)}</div>${galeria(d, null, f => f.est === e.id && !f.m && f.tipo !== 'color')}

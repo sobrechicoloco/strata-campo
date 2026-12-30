@@ -90,13 +90,7 @@ function hacerPDF(d) {
   const Ns = s => (s.rech ? 'R' : String((+s.n2 || 0) + (+s.n3 || 0)));
   /* ---- página 1 ---- */
   const filas = ord.map(e => {
-    const desc = [
-      e.desc,
-      !vacio(e.dmax) && `Dmax ${nz(e.dmax, 0)} mm.`,
-      e.plast && 'Plasticidad: ' + e.plast.toLowerCase() + '.',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const desc = descVisual(e);
     const col = [
       e.color && `${e.color.codigo}, ${e.color.nombre.toLowerCase()}`,
       e.mot
@@ -417,13 +411,7 @@ function hacerPDF(d) {
       H = Y1 - Y0;
     const nec = val.map(e => {
       const t = W(
-        [
-          e.lito && e.lito + (e.fabrica ? ' (' + e.fabrica.toLowerCase() + ')' : '') + '.',
-          e.desc,
-          !vacio(e.dmax) && `Dmax ${nz(e.dmax, 0)} mm.`,
-          e.consis && 'Consistencia o compacidad: ' + e.consis.toLowerCase() + '.',
-          e.plast && 'Plasticidad: ' + e.plast.toLowerCase() + '.',
-        ]
+        [descVisual(e), e.consis && 'Consistencia o compacidad: ' + e.consis.toLowerCase() + '.']
           .filter(Boolean)
           .join(' '),
         186,
@@ -582,6 +570,13 @@ function hacerPDF(d) {
       );
       const tp = tramosP(d);
       if (tp) T(A, 723, corta(`Perforación: ${tp}.`, B - A, 7.5), 7.5);
+      if (g.some(n => n.e.sucs))
+        T(
+          A,
+          733,
+          `SUCS y nombre del suelo: clasificación visual y manual en campo, ${NORMA_VISUAL}. No provienen de ensayos de laboratorio.`,
+          7.5,
+        );
       if (gr.length > 1) T(B, 713, `Tramo ${ig + 1} de ${gr.length}`, 7, 0, MU, 'right');
     });
   }
