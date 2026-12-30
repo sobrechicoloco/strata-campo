@@ -1,0 +1,46 @@
+# Cómo mide la app
+
+## Lectura de color
+1. Fondo blanco mate alrededor de la muestra, a la sombra, con flash, a unos 30 cm.
+2. Los cuatro puntos B calculan la luz blanca en cada zona de la foto; el resto del fondo visible afina ese cálculo.
+3. Dentro del círculo S se descarta el 25 % más oscuro y el 25 % más claro, y se toma la mediana.
+4. El gris 18 % corrige la curva de brillo del celular (calibración o gris en la foto).
+5. El color pasa a CIELAB (D65) y se compara con 319 fichas mediante CIEDE2000.
+
+Fichas: renotación Munsell (biblioteca `colour-science`), interpolada donde no hay dato directo y adaptada de iluminante C a D65. La selección de fichas y sus nombres en español deben cotejarse con la carta de la empresa.
+
+Tolerancia entre fotos (provisional): hasta 2, repetible; de 2 a 4, dudosa; más de 4, repetir. Se cambia en `TOL`, en `js/color.js`.
+
+## Azimut e inclinación con el celular
+- Grietas: rumbo. Movimientos: dirección. Relieve y taludes: inclinación y dirección apoyando el celular en la cara, o solo inclinación mirando de lado.
+- Son 3 lecturas de 3 segundos. Si el celular se mueve más de 1,5°, la lectura se descarta. Si las lecturas difieren más de 5° en azimut o 2° en inclinación, el dato queda como dudoso. Son tolerancias provisionales.
+- La brújula da el norte magnético. La app aplica la declinación del modelo WMM2025 (válido hasta 2030) según las coordenadas del hito.
+- Hace falta abrir la app desde su dirección https; con el archivo suelto el navegador puede bloquear los sensores.
+- Compárelo con una brújula en el mismo sitio antes de confiar en él. Los metales, los imanes y las líneas eléctricas dañan el azimut, no la inclinación.
+
+## Medir sobre la foto
+- Ponga una tarjeta de 85,6 x 53,98 mm (tamaño cédula) en el mismo plano de lo que va a medir. Use una en blanco o volteada: una cédula deja datos personales en la foto.
+- «Foto con nivel» muestra una burbuja y dispara cuando la cámara queda paralela (2° o menos) al suelo, a una pared o a una cara cuya inclinación se copia apoyando el celular. En una pared no detecta el giro hacia los lados.
+- Marque las 4 esquinas y después, dos veces, los bordes que quiere medir. Con las 4 esquinas la app corrige la inclinación de la foto. Con regla o cinta no la corrige y suma un 15 % supuesto al error, o 5 % si la foto se tomó con nivel.
+- La foto original se conserva; la copia con la medida dibujada es la que sale en el PDF.
+- El error (±) supone 1,5 píxeles al marcar. No incluye que la tarjeta esté en otro plano.
+
+## Paralaje
+- Para un talud de unos 10 m: punto 1 a 6 o 10 m de la corona en horizontal y base de 10 a 15 m. Error calculado: cerca de ± 1 m.
+- Altura de un talud: dos punterías a la corona desde dos puntos en línea, separados por una base medida con cinta. Usa la inclinación.
+- Distancia a un punto inaccesible: ángulos entre el objetivo y el otro punto, desde ambos extremos de la base. Usa el giro del celular, no la brújula.
+- El error (±) supone 0,7° por puntería en altura y 1° en distancia. Son supuestos: compárelo con una altura y una distancia conocidas.
+
+## Coordenadas
+Tres orígenes, que quedan escritos en el PDF y el JSON (`ubicacion.fuente`): `nmea`, `celular` o `manual`.
+
+**NMEA (recomendado para sondeos y grietas).** Grabe 60 a 90 s por punto con NMEA Tools, un archivo por punto y con el nombre del punto (`S-1`, `G-3`). Guárdelo en el celular. En la app, abra el hito, entre a Ubicación y toque «Importar NMEA»: se abre el explorador de archivos. Si el nombre del archivo no coincide con el hito, la app avisa.
+1. Se descartan líneas con suma de control incorrecta y lecturas sin posición fija.
+2. Se quitan los primeros 10 s después de cada enganche.
+3. Se exige HDOP de 1 o menos y 15 satélites o más.
+4. Se sacan los saltos a más de 3 desviaciones robustas (piso de 0,5 m) y se toma la mediana.
+5. Con menos de 30 lecturas útiles, o si el celular se movió, el punto queda `dudosa`.
+
+**GPS del celular.** Lee 60 s, quita los primeros 10 y los saltos, y toma la mediana. El navegador no entrega HDOP ni satélites.
+
+`error_supuesto_m` es un supuesto (5 m; 10 m o más si es dudosa), no una medición. La altura del GPS no se usa. El respaldo conserva las frases GGA y RMC para poder repetir la limpieza.
