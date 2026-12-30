@@ -1,0 +1,42 @@
+/* Al cambiar CUALQUIER archivo de la app, suba también este con un número nuevo.
+   Sin eso, los celulares siguen usando la versión anterior. */
+var VERSION = '0.11.1';
+
+/* Archivos que se guardan para usar sin señal. Si agrega uno a index.html, agréguelo aquí */
+var ARCHIVOS = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/estilos.css',
+  'js/lib/jspdf.umd.min.js',
+  'js/version.js',
+  'datos/munsell.js',
+  'js/configuracion.js',
+  'js/recursos.js',
+  'js/color.js',
+  'js/pdf-sondeo.js',
+  'js/stratalab.js',
+  'js/base.js',
+  'js/lectura-color.js',
+  'js/acciones.js',
+  'js/hitos.js',
+  'js/pdf-visita.js',
+  'js/gps.js',
+  'js/proyecto.js',
+  'js/revision.js',
+  'js/pantallas.js',
+  'js/sondeo.js',
+  'js/navegacion.js',
+  'js/respaldo.js',
+  'js/declinacion.js',
+  'js/orientacion.js',
+  'js/medir-foto.js',
+  'js/camara-nivel.js',
+  'js/inicio.js',
+  'img/logo.png',
+  'icon-192.png',
+  'icon-512.png',
+  'fuentes/StrataTexto-Regular.ttf',
+  'fuentes/StrataTexto-Bold.ttf',
+  'fuentes/StrataTexto-Italic.ttf',
+];
