@@ -20,6 +20,15 @@ Tolerancia entre fotos (provisional): hasta 2, repetible; de 2 a 4, dudosa; más
 - El PDF aclara que la clasificación es visual, como exige el numeral 15.2.
 - Criterio propio, no de la norma: en ceniza volcánica, si las pruebas empatan, propone primero `MH`.
 
+## Litología y origen
+- Con SUCS, la litología no se escribe: sale de la primera letra del símbolo (G grava, S arena, M limo, C arcilla, O suelo orgánico, Pt turba). En un fronterizo manda el primer símbolo.
+- El origen (relleno, capa vegetal, ceniza, residual, aluvial, coluvial) va aparte: un relleno puede ser GM y una ceniza MH.
+- En registros anteriores que no coincidían, manda el SUCS y el cambio queda escrito en las notas del sondeo.
+
+## Fábrica
+- Estratificada (6 mm o más), laminada (menos de 6 mm), con lentes, fisurada, con planos lisos, en bloques y homogénea: tabla 102-7 de la INV E-102-13. Solo se describe en suelo intacto (9.9).
+- Criterio propio, no de la norma: matriz-soportada, clasto-soportada, heterogénea, con estructura heredada y no observable.
+
 ## Azimut e inclinación con el celular
 - Grietas: rumbo. Movimientos: dirección. Relieve y taludes: inclinación y dirección apoyando el celular en la cara, o solo inclinación mirando de lado.
 - Son 3 lecturas de 3 segundos. Si el celular se mueve más de 1,5°, la lectura se descarta. Si las lecturas difieren más de 5° en azimut o 2° en inclinación, el dato queda como dudoso. Son tolerancias provisionales.
