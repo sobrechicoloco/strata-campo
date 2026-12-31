@@ -799,3 +799,11 @@ dialog::backdrop {
 .chk.op input {
   flex: none;
 }
+
+.nota ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.nota p {
+  margin: 6px 0;
+}
