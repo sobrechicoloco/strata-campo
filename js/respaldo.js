@@ -22,7 +22,7 @@ function sanear(d) {
   if (esPr(d)) {
     const n = nuevoP();
     for (const k in n) if (d[k] === undefined) d[k] = n[k];
-    d.plan = { rev: {}, extra: [], listo: '', ...d.plan };
+    proyectoAlDia(d);
     d.plan.extra = d.plan.extra.map(e => ({ k: limpId(e.k), t: String(e.t) }));
     return d;
   }
@@ -175,6 +175,7 @@ async function importarRespaldo(file) {
   try {
     const o = JSON.parse(await file.text());
     if (o.respaldo !== 'strata-campo') throw 0;
+    if (esPlan(o)) return recibirPlan(o);
     const T = await todos();
     let L =
       o.v === 2
@@ -193,6 +194,11 @@ async function importarRespaldo(file) {
       if (!valido(d)) continue;
       const a = ya.get(d.id);
       if (a && a !== d && a.upd >= d.upd) {
+        v++;
+        continue;
+      }
+      // lo registrado en campo nunca se cambia por un hito sin empezar
+      if (a?.inicio && !d.inicio) {
         v++;
         continue;
       }

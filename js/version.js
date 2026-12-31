@@ -1,6 +1,6 @@
 /* Al cambiar CUALQUIER archivo de la app, suba también este con un número nuevo.
    Sin eso, los celulares siguen usando la versión anterior. */
-var VERSION = '0.14.1';
+var VERSION = '0.16.3';
 
 /* Archivos que se guardan para usar sin señal. Si agrega uno a index.html, agréguelo aquí */
 var ARCHIVOS = [
@@ -28,6 +28,9 @@ var ARCHIVOS = [
   'js/sondeo.js',
   'js/sucs.js',
   'js/fabrica.js',
+  'js/extrano.js',
+  'js/muestras.js',
+  'js/plan.js',
   'js/navegacion.js',
   'js/respaldo.js',
   'js/declinacion.js',

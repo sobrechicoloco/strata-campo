@@ -49,7 +49,17 @@ const OP = {
     'Suelo granular': ['Muy suelta', 'Suelta', 'Medianamente densa', 'Densa', 'Muy densa'],
   },
   tipo: ['Shelby', 'Bloque', 'Bolsa', 'Cuchara partida'],
-  ens: ['SUCS/T200', 'Límites de Atterberg', 'Peso unitario/w', 'Qu', 'Corte', 'Expansión', 'Materia orgánica'],
+  ens: [
+    'SUCS/T200',
+    'Límites de Atterberg',
+    'Peso unitario/w',
+    'Qu',
+    'Corte drenado y saturado',
+    'Consolidación',
+    'Colapso al mojarse',
+    'Expansión',
+    'Materia orgánica',
+  ],
   foto: {
     sondeo: 'Sondeo o perforación',
     suelo: 'Suelo',

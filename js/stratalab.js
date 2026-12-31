@@ -1,6 +1,10 @@
 /* Intercambio con StrataLab. Al cambiar el esquema, suba ESQUEMA y actualice README.md */
-const ESQUEMA = '0.14';
+const ESQUEMA = '0.16';
 const num = v => (v === '' || v == null || isNaN(v) ? null : +v);
+/* la imagen va dentro del archivo; vista es la misma foto con las medidas dibujadas */
+const imagen = f => ({ data: f.data, vista: f.vista || null });
+/* las fotos de un vecino que no autorizó no salen ni en este archivo ni en el PDF */
+const sinPermiso = h => h.t === 'E' && h.permiso === 'No';
 function aJSON(p, L) {
   const KG = 98.0665,
     lista = L.filter(esS).sort(ordenH),
@@ -11,6 +15,8 @@ function aJSON(p, L) {
     numero_definitivo: null,
     origen: h.origen === 'plan' ? 'planeado' : 'imprevisto',
     objetivo: h.objetivo || null,
+    sitio_previsto: sitioT(h) ? { lat: num(h.latPlan), lon: num(h.lonPlan) } : null,
+    fuera_del_plan: !!h.fueraPlan,
     estado: h.inicio ? 'registrado' : h.motivo ? 'no realizado' : 'pendiente',
     motivo_no_realizado: h.motivo || null,
     registros: historial(h).map(v => ({ fecha: v.fecha, tipo: v.tipo, motivo: v.motivo || null, cambios: v.cambios })),
@@ -50,6 +56,7 @@ function aJSON(p, L) {
     version: ESQUEMA,
     app: VERSION,
     exportado: new Date().toISOString(),
+    alcance: `Descripción e identificación visual y manual en campo, ${NORMA_VISUAL}. Donde haya ensayo, manda el laboratorio.`,
     unidades: {
       longitud: 'm',
       esfuerzo: 'kPa',
@@ -67,9 +74,11 @@ function aJSON(p, L) {
       evento: p.evento || null,
       entorno: p.entorno || null,
       responsable: p.resp || null,
+      fotos: p.fotos.map(f => ({ id: f.id, tipo: f.tipo, cap: f.cap || null, fecha: f.fecha || null, ...imagen(f) })),
     },
     visita: {
       plan_listo: p.plan.listo || null,
+      herramientas_cargadas: p.cargado || [],
       jornadas: hidV(p, L).jornadas.map(j => ({
         fecha: j.fecha,
         hora_llegada: j.hora || null,
@@ -124,7 +133,8 @@ function aJSON(p, L) {
           ...(h.t === 'A' ? { caudal_l_s: q === null ? null : +q.toFixed(4) } : {}),
         },
         observaciones: h.obs || null,
-        fotos: h.fotos.map(f => f.id),
+        fotos: sinPermiso(h) ? [] : h.fotos.map(f => ({ id: f.id, cap: f.cap || null, ...imagen(f) })),
+        fotos_sin_permiso: sinPermiso(h) ? h.fotos.length : 0,
       };
     }),
     sondeos: lista.map(d => {
@@ -188,6 +198,9 @@ function aJSON(p, L) {
           color: col(e.color),
           moteado_presente: e.moteo ? e.moteo === 'Con moteado' : null,
           moteado: e.mot ? { ...col(e.mot), porcentaje: num(e.motPct) } : null,
+          extrano: e.raro ? e.raro === 'Sí' : null,
+          extrano_motivo: (e.raro === 'Sí' && e.raroPor) || null,
+          senales_app: senales(e).map(s => ({ motivo: s.t, ensayos_sugeridos: s.ens })),
           muestra_tomada: e.toma ? e.toma === 'Sí' : null,
           muestras: d.muestras.filter(m => m.est === e.id).map(m => `${S}/${m.n}`),
         })),
@@ -218,6 +231,7 @@ function aJSON(p, L) {
           sobretamano_pct: num(m.sobre),
           parafinada: !!m.paraf,
           rotulada: !!m.rot,
+          ...tomaJSON(m),
           laboratorio: null,
         })),
         fotos: d.fotos.map(f => ({
@@ -229,6 +243,7 @@ function aJSON(p, L) {
           muestra: f.m ? `${S}/${f.m}` : null,
           descripcion: f.cap || null,
           fecha: f.fecha || null,
+          ...imagen(f),
         })),
         parametros_diseno: [],
       };
@@ -287,7 +302,7 @@ function revisar(d) {
         t +
           `la litología dice ${e.lito.toLowerCase() || 'nada'}, y el SUCS es ${e.sucs}. Quite el símbolo o clasifique otra vez.`,
       );
-    [...revisarVisual(e), ...revisarFab(e)].forEach(x => a.push(t + x));
+    [...revisarVisual(e), ...revisarFab(e), ...revisarRaro(d, e)].forEach(x => a.push(t + x));
     if (e.sucs === 'CH' && ['No plástica', 'Baja', 'Media'].includes(e.plast))
       a.push(t + `dice CH (plasticidad alta), pero la plasticidad descrita es ${e.plast.toLowerCase()}.`);
     if (e.sucs === 'CL' && e.plast === 'Alta') a.push(t + 'dice CL, pero la plasticidad descrita es alta.');
@@ -319,13 +334,12 @@ function revisar(d) {
       if (+m.a <= +m.de) f.push(`${m.n}: la profundidad final debe ser mayor que la inicial.`);
       if (d.prof && +m.a > +d.prof + 0.6) a.push(`${m.n}: queda por debajo del final del sondeo.`);
     }
+    if (recupMal(m)) a.push(`${m.n}: ${recupT(m).charAt(0).toLowerCase() + recupT(m).slice(1)}`);
     if (!m.tipo) f.push(`${m.n}: falta el tipo de muestra.`);
-    else if (['Bolsa', 'Cuchara partida'].includes(m.tipo)) {
-      const q = (m.ens || []).filter(x => ['Qu', 'Corte', 'Peso unitario/w'].includes(x));
+    else if (alterada(m)) {
+      const q = (m.ens || []).filter(x => INALT.includes(x));
       if (q.length)
-        a.push(
-          `${m.n}: es alterada y pide ${q.join(', ')}. La resistencia y el peso unitario naturales requieren Shelby o bloque.`,
-        );
+        a.push(`${m.n}: es alterada y pide ${q.join(', ')}. Para medir el suelo natural hace falta Shelby o bloque.`);
     }
     if (['Shelby', 'Bloque'].includes(m.tipo) && !m.paraf) a.push(`${m.n}: inalterada sin parafina marcada.`);
   });

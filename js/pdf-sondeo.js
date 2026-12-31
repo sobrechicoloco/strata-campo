@@ -281,7 +281,7 @@ function hacerPDF(d) {
       T(
         254.5,
         y + 10.3,
-        `${e('SUCS/T200')} SUCS/T200  ${e('Qu')} Qu  ${e('Corte')} Corte UU/CD  ${e('Peso unitario/w')} γ/w`,
+        `${e('SUCS/T200')} SUCS/T200  ${e('Qu')} Qu  ${X(m && (m.ens || []).some(x => /^Corte/.test(x)))} Corte UU/CD  ${e('Peso unitario/w')} γ/w`,
         7,
       );
       T(487, y + 10.3, m ? nz(m.sobre, 0) : '', 7, 0, TX, 'center');
@@ -595,7 +595,7 @@ function hacerPDF(d) {
         T(
           A,
           733,
-          `SUCS y nombre del suelo: clasificación visual y manual en campo, ${NORMA_VISUAL}. No provienen de ensayos de laboratorio.`,
+          `SUCS y nombre del suelo: clasificación visual y manual en campo, ${NORMA_VISUAL}. No provienen de laboratorio; donde haya ensayo, manda el laboratorio.`,
           7.5,
         );
       if (gr.length > 1) T(B, 713, `Tramo ${ig + 1} de ${gr.length}`, 7, 0, MU, 'right');
@@ -704,29 +704,34 @@ function hacerPDF(d) {
     });
     y += 8;
   }
-  const ad = d.muestras.filter(
-    m =>
-      (m.ens || []).some(x => ['Expansión', 'Materia orgánica', 'Límites de Atterberg'].includes(x)) ||
-      m.tipo === 'Cuchara partida',
-  );
+  // ensayos sin casilla en el formato, y qué pasó con cada muestra
+  const sinCasilla = x => !['SUCS/T200', 'Qu', 'Corte', 'Peso unitario/w'].includes(x),
+    ad = d.muestras
+      .map(m => {
+        const en = (m.ens || []).filter(sinCasilla);
+        return [
+          m.n,
+          [
+            m.tipo === 'Cuchara partida' ? 'Tomada con cuchara partida y empacada en bolsa.' : '',
+            tomaT(m),
+            en.length ? `Ensayos pedidos sin casilla: ${en.join(', ').toLowerCase()}.` : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        ];
+      })
+      .filter(x => x[1]);
   if (ad.length) {
     tit('Muestras: datos que no caben en el formato');
-    ad.forEach(m => {
-      esp(11);
-      T(
-        A,
-        y,
-        `${m.n}: ${m.tipo === 'Cuchara partida' ? 'tomada con cuchara partida y empacada en bolsa. ' : ''}${(
-          m.ens || []
-        )
-          .filter(x => ['Expansión', 'Materia orgánica', 'Límites de Atterberg'].includes(x))
-          .map((x, i) => (i ? ', ' : 'Ensayos adicionales: ') + x.toLowerCase())
-          .join('')}`,
-        8,
-      );
-      y += 11;
+    ad.forEach(([n, t]) => {
+      W(`${n}: ${t}`, B - A, 8).forEach(s => {
+        esp(10);
+        T(A, y, s, 8);
+        y += 10;
+      });
+      y += 2;
     });
-    y += 10;
+    y += 8;
   }
   const cz = [
     ...(d.spt || [])

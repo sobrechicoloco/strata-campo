@@ -19,6 +19,7 @@ function porCapas(h) {
       if (!q.est || !d.estratos.some(e => e.id === q.est)) q.est = capaDe(d, q.prof)?.id || '';
     });
     const uno = (d.metodo || []).length === 1 ? d.metodo[0] : '';
+    (d.muestras || []).forEach(tomaAlDia);
     d.estratos.forEach((e, i) => {
       const n = alDiaE(e, i, d === h);
       if (n) d.notas = [d.notas, n].filter(Boolean).join(' ');
@@ -126,6 +127,7 @@ function alEscribir(k, ant) {
     mover(i, x);
     autoProf(d);
   }
+  pintarRecup();
   pintarCapas();
 }
 async function cambioCapa(i, c) {
@@ -140,6 +142,8 @@ async function cambioCapa(i, c) {
       return;
     }
   }
+  // lo que la app ya notó queda escrito, para completarlo o corregirlo
+  if (c === 'raro' && e.raro === 'Sí' && !e.raroPor) e.raroPor = mayus(motivos(e));
   if (c === 'moteo' && e.moteo === 'Sin moteado' && e.mot) {
     if (
       await dialogo('<h2>¿Sin moteado?</h2><p>Se quita el color de moteado que ya registró, con sus fotos.</p>', [
@@ -172,6 +176,8 @@ function pintarCapas() {
   cur.estratos.forEach(e => {
     const q = $('#rc' + e.id);
     if (q) q.innerHTML = resumenC(cur, e);
+    const n = $('#sn' + e.id);
+    if (n) n.innerHTML = senalesHTML(cur, e);
   });
   cur.spt.forEach(s => {
     const q = $('#sq' + s.id);
@@ -184,7 +190,7 @@ function pintarCapas() {
   if (t) t.textContent = totalC(cur);
 }
 const muestraHTML = (d, m, i) =>
-  `<div class="mst"><div class="row sp"><b>Muestra ${H(m.n)}</b><button class="btn dan" data-a="delM" data-i="${i}">Quitar</button></div><p class="nota bien">Escriba en la muestra: <b>${rotulo(d, m)}</b></p>${m.est ? '' : `<label class="fld"><span>¿De qué estrato es?</span><select data-k="muestras.${i}.est"><option value=""></option>${d.estratos.map((e, j) => `<option value="${e.id}">Estrato ${j + 1}</option>`).join('')}</select></label>`}<div class="g3">${cam('De (m)', `muestras.${i}.de`, 'num')}${cam('A (m)', `muestras.${i}.a`, 'num')}${cam('Sobretamaños >3" (%)', `muestras.${i}.sobre`, 'num')}</div>${chips('Tipo de muestra', `muestras.${i}.tipo`, OP.tipo)}${chips('Ensayos solicitados', `muestras.${i}.ens`, OP.ens, 1)}<div class="row">${chk('Parafinada', `muestras.${i}.paraf`)}${chk('Rotulada', `muestras.${i}.rot`)}${m.est ? subir('muestra', 'Foto de la muestra', `data-e="${m.est}" data-m="${H(m.n)}"`) + btnNivel('muestra', `data-e="${m.est}" data-m="${H(m.n)}"`) : ''}</div>${galeria(d, null, f => f.m === m.n)}</div>`;
+  `<div class="mst"><div class="row sp"><b>Muestra ${H(m.n)}</b><button class="btn dan" data-a="delM" data-i="${i}">Quitar</button></div><p class="nota bien">Escriba en la muestra: <b>${rotulo(d, m)}</b></p>${m.est ? '' : `<label class="fld"><span>¿De qué estrato es?</span><select data-k="muestras.${i}.est"><option value=""></option>${d.estratos.map((e, j) => `<option value="${e.id}">Estrato ${j + 1}</option>`).join('')}</select></label>`}<div class="g3">${cam('De (m)', `muestras.${i}.de`, 'num')}${cam('A (m)', `muestras.${i}.a`, 'num')}${cam('Sobretamaños >3" (%)', `muestras.${i}.sobre`, 'num')}</div>${chips('Tipo de muestra', `muestras.${i}.tipo`, OP.tipo)}${chips('Ensayos solicitados', `muestras.${i}.ens`, ensDe(m), 1)}${tomaHTML(m, i)}<div class="row">${chk('Parafinada', `muestras.${i}.paraf`)}${chk('Rotulada', `muestras.${i}.rot`)}${m.est ? subir('muestra', 'Foto de la muestra', `data-e="${m.est}" data-m="${H(m.n)}"`) + btnNivel('muestra', `data-e="${m.est}" data-m="${H(m.n)}"`) : ''}</div>${galeria(d, null, f => f.m === m.n)}</div>`;
 const sptHTML = (d, s, i) =>
   `<div class="mst"><div class="row sp"><b>Ensayo SPT</b><button class="btn dan" data-a="delS" data-i="${i}">Quitar</button></div>${s.est ? '' : `<label class="fld"><span>¿En qué estrato empieza?</span><select data-k="spt.${i}.est"><option value=""></option>${d.estratos.map((e, j) => `<option value="${e.id}">Estrato ${j + 1}</option>`).join('')}</select></label>`}<div class="g4">${cam('Inicio (m)', `spt.${i}.prof`, 'num')}${cam('0-15 cm', `spt.${i}.n1`, 'num')}${cam('15-30 cm', `spt.${i}.n2`, 'num')}${cam('30-45 cm', `spt.${i}.n3`, 'num')}</div><p class="nota" id="sq${s.id}" ${textoS(d, s) ? '' : 'hidden'}>${H(textoS(d, s))}</p><div class="row">${chk('Rechazo', `spt.${i}.rech`)}${
     !s.est
@@ -213,6 +219,7 @@ const capaHTML = (d, e, i) => {
      .filter(([s]) => s.est === e.id)
      .map(([s, j]) => sptHTML(d, s, j))
      .join('')}<button class="btn" data-a="addS" data-i="${i}">Agregar SPT</button>
+   ${campoRaro(d, e, r)}
    <h3>Muestras</h3>${chips('¿Se toma muestra de este estrato?', r + 'toma', ['Sí', 'No'])}${ms.map(([m, j]) => muestraHTML(d, m, j)).join('')}${ms.length ? `<button class="btn" data-a="addM" data-i="${i}">Agregar otra muestra</button>` : ''}
    <div class="row fine"><button class="btn dan" data-a="delE" data-i="${i}">Quitar estrato</button></div></details>`;
 };
@@ -255,4 +262,4 @@ document.addEventListener('change', e => {
   }
 });
 const rotulo = (h, m) => `${h.fijo}-${m.n.replace('-', '')}`;
-const editor = () => (esPr(cur) ? (vista === 'plan' ? editorPlan() : editorP()) : esS(cur) ? editorS() : editorPt());
+const editor = () => (esPr(cur) ? editorP() : esS(cur) ? editorS() : editorPt());

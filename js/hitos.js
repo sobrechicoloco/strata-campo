@@ -203,6 +203,18 @@ const TP = {
         ],
       ],
       ['pisos', 'Pisos', 'num'],
+      [
+        'sistema',
+        'Sistema (solo casa o edificio vecino)',
+        [
+          'Mampostería confinada',
+          'Mampostería sin confinar',
+          'Bahareque',
+          'Pórticos de concreto',
+          'Otro',
+          'No se pudo ver',
+        ],
+      ],
       ['distancia_proyecto_m', 'Distancia al proyecto (m)', 'num'],
       [
         'estado',
@@ -235,6 +247,7 @@ const RV = [
   ['erosion', 'Erosión, surcos o cárcavas', 'P'],
   ['cortes', 'Cortes, taludes o terraplenes', 'C'],
   ['llenos', 'Llenos, escombros o tierra removida', 'E'],
+  ['mineria', 'Minería cercana, activa o suspendida: socavones, canteras'],
   ['vecinos', 'Daños previos en construcciones vecinas', 'E', 'Urbano'],
   ['excav', 'Sótanos o excavaciones vecinas', 'E', 'Urbano'],
   ['alcant', 'Cajas de alcantarillado destapadas o dañadas', 'E', 'Urbano'],

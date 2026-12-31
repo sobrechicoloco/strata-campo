@@ -131,6 +131,8 @@ const nuevoE = () => {
     origen: '',
     fabrica: [],
     fabE: '',
+    raro: '',
+    raroPor: '',
     sucs: '',
     humedad: '',
     plast: '',

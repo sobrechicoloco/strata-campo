@@ -129,6 +129,7 @@ const A = {
       sobre: '',
       paraf: false,
       rot: false,
+      ...nuevaToma(),
     });
     abiertos.add('m' + cur.mMax);
     guardar();
@@ -359,6 +360,8 @@ document.addEventListener('change', async e => {
       const s = new Set(get(cur, k) || []);
       t.checked ? s.add(t.value) : s.delete(t.value);
       set(cur, k, [...s]);
+      const qn = /^muestras\.(\d+)\.novedades$/.exec(k);
+      if (qn) return cambioMuestra(+qn[1], 'novedades', t.value);
     } else {
       set(cur, k, t.value);
       if (k === 'naf') {
@@ -366,7 +369,9 @@ document.addEventListener('change', async e => {
         editor();
       }
       if (k === 'entorno') editor();
-      const q = /^estratos\.(\d+)\.(moteo|toma)$/.exec(k);
+      const qm = /^muestras\.(\d+)\.(tipo|hincado)$/.exec(k);
+      if (qm) return cambioMuestra(+qm[1], qm[2], t.value);
+      const q = /^estratos\.(\d+)\.(moteo|toma|raro)$/.exec(k);
       if (q) {
         await cambioCapa(+q[1], q[2]);
         return;

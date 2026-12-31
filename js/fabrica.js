@@ -26,6 +26,8 @@ function alDiaE(e, i, corrige) {
   if (!Array.isArray(e.fabrica)) e.fabrica = e.fabrica ? [e.fabrica] : [];
   e.fabrica = e.fabrica.filter(x => FAB[x]);
   e.fabE ??= '';
+  e.raro ??= '';
+  e.raroPor ??= '';
   const n = litoDe(e.sucs),
     a = e.lito;
   if (!corrige || !n || a === n || a === 'Roca') return '';

@@ -35,7 +35,7 @@ async function inicio() {
   const T = await todos(),
     L = T.filter(esPr).sort((a, b) => b.upd - a.upd);
   $('#v').innerHTML =
-    `${db ? '' : '<p class="nota mal">Este navegador no permite guardar aquí. Los datos se pierden al cerrar la página: exporte antes de salir.</p>'}<div class="row sp"><h1>Proyectos</h1><button class="btn pri" data-a="nuevoP">Nuevo proyecto</button></div>
+    `${db ? '' : '<p class="nota mal">Este navegador no permite guardar aquí. Los datos se pierden al cerrar la página: exporte antes de salir.</p>'}<div class="row sp"><h1>Proyectos</h1><div class="row">${btnPlan()}<button class="btn pri" data-a="nuevoP">Nuevo proyecto</button></div></div>
   ${
     L.map(p => {
       const h = T.filter(x => x.pid === p.id),
@@ -58,18 +58,17 @@ function editorP() {
     L = [...HS].sort(ordenH),
     f = hoy();
   p.dias[f] ??= { hora: '', clima: '', lluvia: '', acomp: '', notas: '' };
-  const pend = L.filter(h => !h.inicio && !h.motivo),
-    no = L.filter(h => !h.inicio && h.motivo),
+  const no = L.filter(h => !h.inicio && h.motivo),
     F = [...new Set(L.flatMap(h => historial(h).map(v => v.fecha)))].sort().reverse(),
     it = itemsRV(p),
     hechas = it.filter(r => p.rev[r[0]]).length;
   const datos = ['inmueble', 'municipio', 'titular'].every(k => p[k]);
   $('#v').innerHTML = `<h1>${H(nomP(p))}</h1><p class="mu">${H([p.tipo, p.municipio].filter(Boolean).join(', '))}</p>
   ${sec('datos', 'Datos del estudio', `${selo('Tipo de estudio', 'tipo', ESTUDIO)}${cam('Inmueble o dirección', 'inmueble', 'text', 'placeholder="Ej.: Manzana B, Lote 5, Urbanización El Ejemplo"')}<div class="g2">${cam('Municipio', 'municipio')}${cam('Departamento', 'depto')}</div>${cam('Titular o solicitante', 'titular')}${cam('Evento relacionado y fecha (si hay)', 'evento')}<div class="g2">${cam('Operador de campo', 'operador')}${cam('Topógrafo', 'topo')}</div><p class="mu">Responsable: ${H(p.resp?.nombre)}${p.resp?.mp ? ' (MP ' + H(p.resp.mp) + ')' : ''}.</p><button class="btn dan" data-a="borrarP">Borrar proyecto</button>`, datos ? 'Completos' : 'Faltan datos')}
-  <section><div class="row sp"><h2>Plan de la visita</h2><button class="btn ${p.plan.listo ? '' : 'pri'}" data-a="plan">${p.plan.listo ? 'Ver o cambiar' : 'Planear'}</button></div>${pend.length ? pend.map(h => filaH(h)).join('') : `<p class="mu">${p.plan.listo ? 'No queda nada pendiente del plan.' : 'Defina antes de salir qué se va a hacer y qué se debe revisar.'}</p>`}</section>
+  ${seccionPlan(p, L)}
   <section><div class="row sp"><h2>Visita de campo</h2><button class="btn pri" data-a="registrar">Registrar</button></div>
   ${sec('hoy', 'Hoy, ' + dia(f), `<div class="g2">${cam('Hora de llegada', `dias.${f}.hora`, 'time')}${cam('Acompañante', `dias.${f}.acomp`)}</div>${chips('Clima', `dias.${f}.clima`, ['Seco', 'Húmedo', 'Lluvia'])}${cam('Última lluvia fuerte', `dias.${f}.lluvia`)}${cam('Notas del día', `dias.${f}.notas`)}`, H(p.dias[f].clima || 'Sin datos del día'))}
-  ${sec('rev', 'Revisión mínima', (p.entorno ? it.map(r => tri('rev', r, (p.revAnt[r[0]] || []).map(x => `<br><span class="mu">${dia(x.f)}: ${x.r}</span>`).join(''))).join('') : '<p class="nota">En el plan, elija si el lote es urbano o rural.</p>') + `<h3>Lo que cuentan el dueño o los vecinos</h3>${HI.map(r => tri('hist', r)).join('')}<div class="g2">${cam('Año de los llenos', 'anoLleno')}${cam('Quién informó', 'informo')}</div>${chk('Topografía amarrada', 'topoOk')}`, `${hechas} de ${it.length}`)}
+  ${sec('rev', 'Revisión mínima', chips('Entorno', 'entorno', ['Urbano', 'Rural']) + (p.entorno ? it.map(r => tri('rev', r, (p.revAnt[r[0]] || []).map(x => `<br><span class="mu">${dia(x.f)}: ${x.r}</span>`).join(''))).join('') : '<p class="nota">Elija el entorno para ver la lista.</p>') + `<h3>Lo que cuentan el dueño o los vecinos</h3>${HI.map(r => tri('hist', r)).join('')}<div class="g2">${cam('Año de los llenos', 'anoLleno')}${cam('Quién informó', 'informo')}</div>${chk('Topografía amarrada', 'topoOk')}`, `${hechas} de ${it.length}`)}
   ${F.map(
     d =>
       `<h3 class="fe">${dia(d)}</h3>${L.map(h => {
@@ -109,43 +108,23 @@ function editorP() {
   barra(false);
   window.scrollTo(0, y);
 }
-function editorPlan() {
-  const p = cur,
-    y = window.scrollY,
-    L = [...HS].filter(h => h.origen === 'plan').sort(ordenH),
-    m = MINH[p.tipo],
-    nS = L.filter(esS).length;
-  $('#v').innerHTML = `<h1>Plan de la visita</h1><p class="mu">${H(nomP(p))}</p>
-  <section><h2>Qué se va a registrar</h2>${m ? `<p class="nota ${nS >= m[0] ? 'bien' : ''}">${H(p.tipo.replace('Estudio de suelos de c', 'C'))}: mínimo ${m[0]} sondeos de ${m[1]} m, o hasta material firme donde la norma lo permite (NSR-10, Tabla H.3.2-1). Van ${nS}.</p>` : ''}
-  ${L.map(h => `<div class="item"><div><b>${H(numH(h))}</b> ${H(tipoH(h))}<br><span class="mu">${H(h.objetivo || 'Sin objetivo')}${h.profPlan ? `, ${nz(h.profPlan, 1)} m` : ''}</span></div><div class="row">${h.inicio || h.motivo ? '<span class="mu">Ya registrado</span>' : `<button class="btn" data-a="planEd" data-id="${h.id}">Cambiar</button><button class="btn dan" data-a="planDel" data-id="${h.id}">Quitar</button>`}</div></div>`).join('') || '<p class="mu">Todavía no hay nada planeado.</p>'}<button class="btn pri" data-a="planAdd">Agregar al plan</button></section>
-  <section><h2>Qué se debe revisar</h2>${chips('Entorno', 'entorno', ['Urbano', 'Rural'])}${
-    p.entorno
-      ? RV.filter(r => !r[3] || r[3] === p.entorno)
-          .map(
-            r =>
-              `<label class="chk ln"><input type="checkbox" data-pr="${r[0]}" ${p.plan.rev[r[0]] !== false ? 'checked' : ''}> ${r[1]}</label>`,
-          )
-          .join('') +
-        p.plan.extra
-          .map(
-            (e, i) =>
-              `<div class="item"><span>${H(e.t)}</span><button class="btn dan" data-a="extraDel" data-i="${i}">Quitar</button></div>`,
-          )
-          .join('') +
-        '<button class="btn" data-a="extraAdd">Agregar otra revisión</button>'
-      : '<p class="mu">Elija el entorno para ver la lista sugerida.</p>'
-  }</section>
-  <button class="btn pri" data-a="planOk">Plan listo</button>`;
-  barra(false);
-  window.scrollTo(0, y);
-}
 function cabH(h) {
   const ro = soloLeer(h),
     V = historial(h);
   return (
     `<h1>${H(numH(h))} <span class="mu">${H(tipoH(h))}</span></h1><p class="mu">Código fijo: <b>${h.fijo}</b>${h.objetivo ? `. ${H(h.objetivo)}` : ''}</p>` +
     (!h.inicio
-      ? `<div class="nota">${h.motivo ? `No se hizo: ${H(h.motivo)}` : 'Está planeado y sin registrar.'}<div class="row"><button class="btn pri" data-a="empezar">Empezar registro</button>${h.motivo ? '' : '<button class="btn" data-a="noHacer">No se va a hacer</button>'}</div></div>`
+      ? `<div class="nota">${h.motivo ? `No se hizo: ${H(h.motivo)}` : h.fueraPlan ? 'Ya no está en el plan.' : 'Está planeado y sin registrar.'}${[
+          h.profPlan && `Hasta ${nz(h.profPlan, 1)} m`,
+          H(h.metodoPlan),
+          H(h.muestrasPlan),
+          sitioT(h) && `Sitio previsto: ${H(sitioT(h))}`,
+        ]
+          .filter(Boolean)
+          .map(x => `<br>${x}`)
+          .join(
+            '',
+          )}<div class="row"><button class="btn pri" data-a="empezar">Empezar registro</button>${h.motivo ? '' : '<button class="btn" data-a="noHacer">No se va a hacer</button>'}</div></div>`
       : ro
         ? `<div class="nota">Último registro: ${dia(h.dia)}. Para cambiarlo, indique qué se actualiza; lo anterior se conserva.<div class="row"><button class="btn pri" data-a="actualizar">Actualizar hoy</button></div></div>`
         : '') +
@@ -171,6 +150,29 @@ const ubic = (h, x = '') =>
     H(h.lat && h.lon ? origenGPS(h, 1) : h.ref ? 'Con cinta' : 'Pendiente'),
   );
 const pie = `<div class="row"><button class="btn dan" data-a="borrarH">Borrar este hito</button></div>`;
+/* en casa o edificio vecino primero se pregunta; con el permiso, la foto va siempre al PDF y a StrataLab */
+const esVecino = h => h.t === 'E' && ['Casa vecina', 'Edificio vecino'].includes(h.tipo);
+const fotosPt = h =>
+  !esVecino(h) || h.permiso === 'Sí' || h.permiso === 'No aplica'
+    ? `<div class="row">${subir('punto', 'Agregar foto')}${btnNivel('punto')}</div>`
+    : h.permiso === 'No'
+      ? '<p class="nota">El vecino no autorizó. Registre lo que se ve desde afuera, sin foto. Si cambia de opinión, corrija la respuesta en «Datos».</p>'
+      : '<div class="nota"><b>Pregúntele al vecino antes de la foto.</b><p>¿Autoriza registrar su casa para el estudio?</p><div class="row"><button class="btn" data-a="vecino" data-v="No">No autoriza</button><button class="btn pri" data-a="vecino" data-v="Sí">Sí autoriza</button></div></div>';
+Object.assign(A, {
+  vecino(b) {
+    cur.permiso = b.dataset.v;
+    guardar();
+    editor();
+  },
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.k || e.target.dataset.c;
+  if (esPt(cur) && cur.t === 'E' && ['tipo', 'permiso'].includes(k)) {
+    set(cur, k, e.target.value);
+    guardar();
+    editor();
+  }
+});
 function editorPt() {
   const h = cur,
     y = window.scrollY,
@@ -188,7 +190,7 @@ function editorPt() {
       .join('')}</select></label>`,
     H(resumenP(h) || 'Pendiente'),
   )}
-  ${sec('fot', 'Fotos', `<div class="row">${subir('punto', 'Agregar foto')}${btnNivel('punto')}</div>${galeria(h)}`, String(h.fotos.length))}
+  ${sec('fot', 'Fotos', fotosPt(h) + galeria(h), String(h.fotos.length))}
   ${sec('obs', 'Observaciones', `<label class="fld"><span>Observaciones</span><textarea data-k="obs">${H(h.obs)}</textarea></label>`, h.obs ? 'Escritas' : '')}</fieldset>${pie}`;
   barra(false);
   window.scrollTo(0, y);

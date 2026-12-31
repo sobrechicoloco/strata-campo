@@ -30,6 +30,7 @@ function revisarPt(p) {
     if (x.dud) a.push('Una medida por paralaje es dudosa. Use una base más larga o cinta.');
   });
   if (p.fotos.some(x => x.med?.some(m => m.dud))) a.push('Hay una medida dudosa sobre la foto.');
+  if (esVecino(p) && !p.permiso) a.push('No dice si el vecino autorizó el registro.');
   if (p.t === 'E' && p.permiso === 'No' && p.fotos.length)
     a.push('El vecino no autorizó el registro y hay fotos. Retírelas.');
   return { f, a };
@@ -64,6 +65,9 @@ function revisarP(p = P, L = HS) {
   }
   if (!p.resp?.nombre) f.push('Falta el responsable. Escríbalo en la pantalla inicial, en Ajustes.');
   gruposSinMuestra(L).forEach(x => a.push(x));
+  if (avisoColapso(L)) a.push(avisoColapso(L));
+  const fu = L.filter(h => h.fueraPlan && !h.inicio && !h.motivo).map(numH);
+  if (fu.length) a.push(`Ya no están en el plan: ${fu.join(', ')}. Anote el motivo.`);
   if (p.rev.redes === 'Sí')
     a.push(
       'Hay redes en los sitios de perforación. Confirme su ubicación con la empresa de servicios antes de perforar.',
@@ -72,7 +76,7 @@ function revisarP(p = P, L = HS) {
     S = L.filter(h => esS(h) && !h.motivo);
   if (m && S.length < m[0])
     a.push(
-      `Hay ${S.length} sondeos. La NSR-10 (Tabla H.3.2-1) pide al menos ${m[0]} por unidad de construcción para esta categoría.`,
+      `Hay ${S.length} sondeos. La NSR-10 (Tabla H.3.2-1) pide al menos ${m[0]} por unidad de construcción para esta categoría. En casas del título E el mínimo es otro; se revisa en StrataLab.`,
     );
   const g = L.filter(h => h.inicio && h.lat && h.lon);
   for (let i = 0; i < g.length; i++)

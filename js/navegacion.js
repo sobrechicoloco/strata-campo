@@ -3,6 +3,7 @@ const cargarP = async id => {
   const T = await todos();
   P = T.find(d => d.id === id);
   HS = T.filter(d => d.pid === id);
+  if (P) proyectoAlDia(P);
   HS.forEach(porCapas);
   if (CFG.resp.nombre)
     [P, ...HS].forEach(d => {
@@ -70,21 +71,6 @@ async function crearH(t, o, mas = {}) {
   HS.push(h);
   return h;
 }
-const fichaPlan = (t, h) =>
-  dialogo(
-    `<h2>${t === 'S' ? 'Sondeo o apique' : TP[t].n}</h2><label class="fld"><span>Objetivo o sitio</span><input id="po" value="${H(h?.objetivo)}" placeholder="Ej.: corona del talud, parte trasera del lote"></label>${t === 'S' ? `<label class="fld"><span>Profundidad prevista (m)</span><input id="pp" type="number" inputmode="decimal" step="any" value="${H(h?.profPlan ?? MINH[P.tipo]?.[1] ?? '')}"></label>` : ''}${h ? '' : `<label class="fld"><span>Cantidad</span><input id="pn" type="number" inputmode="numeric" min="1" max="30" value="1"></label>`}`,
-    [
-      ['Cancelar', null],
-      [
-        'Guardar',
-        () => ({
-          objetivo: $('#po').value.trim(),
-          profPlan: $('#pp')?.value || '',
-          n: Math.min(30, Math.max(1, Math.round(+($('#pn')?.value || 1)))),
-        }),
-      ],
-    ],
-  );
 Object.assign(A, {
   async nuevoP() {
     const p = nuevoP();
@@ -101,63 +87,6 @@ Object.assign(A, {
     return verH(b.dataset.id);
   },
   volver: () => history.back(),
-  async plan() {
-    await guardar(true);
-    vista = 'plan';
-    history.pushState({ p: P.id, v: 'plan' }, '');
-    editor();
-    window.scrollTo(0, 0);
-  },
-  async planAdd() {
-    const t = await elegirTipo('¿Qué se planea registrar?');
-    if (!t) return;
-    const r = await fichaPlan(t);
-    if (!r) return;
-    for (let i = 0; i < r.n; i++)
-      await crearH(t, 'plan', { objetivo: r.objetivo, ...(t === 'S' ? { profPlan: r.profPlan } : {}) });
-    editor();
-  },
-  async planEd(b) {
-    const h = HS.find(h => h.id === b.dataset.id),
-      r = await fichaPlan(letra(h), h);
-    if (!r) return;
-    h.objetivo = r.objetivo;
-    if (esS(h)) h.profPlan = r.profPlan;
-    await poner(h);
-    editor();
-  },
-  async planDel(b) {
-    const h = HS.find(h => h.id === b.dataset.id);
-    if (
-      await dialogo(`<h2>¿Quitar ${H(numH(h))} del plan?</h2>`, [
-        ['Cancelar', null],
-        ['Quitar', 1],
-      ])
-    ) {
-      await quitar(h.id);
-      HS = HS.filter(x => x !== h);
-      editor();
-    }
-  },
-  async extraAdd() {
-    const t = await pedir('Otra revisión', 'Qué se debe revisar');
-    if (t) {
-      cur.plan.extra.push({ k: 'x' + uid(), t });
-      guardar();
-      editor();
-    }
-  },
-  extraDel(b) {
-    const e = cur.plan.extra.splice(b.dataset.i, 1)[0];
-    delete cur.rev[e.k];
-    guardar();
-    editor();
-  },
-  async planOk() {
-    cur.plan.listo = hoy();
-    await guardar(true);
-    history.back();
-  },
   async registrar() {
     await guardar(true);
     const pe = HS.filter(h => !h.inicio && !h.motivo).sort(ordenH),
@@ -347,13 +276,5 @@ $('#dlg').addEventListener('click', e => {
   if (b) {
     $('#dlg').close();
     $('#dlg').dispatchEvent(new CustomEvent('elige', { detail: b.dataset.t }));
-  }
-});
-document.addEventListener('change', e => {
-  const k = e.target.dataset.pr;
-  if (k && esPr(cur)) {
-    if (e.target.checked) delete cur.plan.rev[k];
-    else cur.plan.rev[k] = false;
-    guardar();
   }
 });

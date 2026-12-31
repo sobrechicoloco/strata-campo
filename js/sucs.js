@@ -355,6 +355,7 @@ function descVisual(e) {
   if (v.olor && v.olor !== 'Sin olor') t.push(`Olor ${min(v.olor)}`);
   if (e.desc) t.push(e.desc.trim().replace(/\.$/, ''));
   if (e.sim) t.push(`Similar a ${e.sim.t}`);
+  if (e.raro === 'Sí') t.push(`Extraño en campo${e.raroPor?.trim() ? ': ' + e.raroPor.trim().replace(/\.$/, '') : ''}`);
   return t.map(x => x + '.').join(' ');
 }
 /* revisión: qué no cuadra entre símbolo, porcentajes y pruebas */
