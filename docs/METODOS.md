@@ -29,6 +29,15 @@ Tolerancia entre fotos (provisional): hasta 2, repetible; de 2 a 4, dudosa; más
 - Estratificada (6 mm o más), laminada (menos de 6 mm), con lentes, fisurada, con planos lisos, en bloques y homogénea: tabla 102-7 de la INV E-102-13. Solo se describe en suelo intacto (9.9).
 - Criterio propio, no de la norma: matriz-soportada, clasto-soportada, heterogénea, con estructura heredada y no observable.
 
+## Suelos extraños
+- La app avisa que conviene ensayar un suelo si las pruebas manuales no cuadran o empatan, si es fronterizo, orgánico, CH, ceniza, blando, con planos lisos, con olor inusual, o flojo y saturado. Son criterios propios, no de la norma, y no reemplazan el plan de ensayos del responsable.
+- Peso unitario, Qu, corte y expansión se sugieren solo en Shelby o bloque; si se piden en muestra alterada, la revisión avisa.
+- Donde haya ensayo, manda el laboratorio.
+
+## Muestras
+- Recuperación = suelo que salió / lo que entró el tubo. Avisa con menos de 90 % o más de 100 %.
+- El ensayo de colapso se recomienda si hay ceniza o suelo residual y nadie lo pidió. No bloquea.
+
 ## Azimut e inclinación con el celular
 - Grietas: rumbo. Movimientos: dirección. Relieve y taludes: inclinación y dirección apoyando el celular en la cara, o solo inclinación mirando de lado.
 - Son 3 lecturas de 3 segundos. Si el celular se mueve más de 1,5°, la lectura se descarta. Si las lecturas difieren más de 5° en azimut o 2° en inclinación, el dato queda como dudoso. Son tolerancias provisionales.
