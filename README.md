@@ -20,7 +20,7 @@ El repositorio es público. No suba respaldos, archivos de StrataLab, PDF de cli
 
 ## Cómo se organiza
 - **Proyecto:** se identifica por tipo de estudio, inmueble, municipio y titular.
-- **Plan:** antes de salir se definen los sondeos, los demás hitos y las revisiones. Lo planeado es el mínimo de la visita.
+- **Plan:** se hace en StrataLab, en el computador. Aquí se recibe con «Recibir plan»: a qué se va, qué sondeos hacer y qué llevar. Nunca cambia lo ya registrado.
 - **Visita de campo:** una por proyecto, separada por fechas. Lo que no estaba planeado queda como imprevisto. Lo que no se hace pide motivo.
 - **Hito:** un sondeo, grieta, agua, movimiento, relieve, talud o elemento del entorno. Si se vuelve a él otro día, «Actualizar hoy» guarda completa la versión anterior y pide qué se cambia.
 - **Sondeo por estratos:** cada estrato reúne descripción, color, moteado, fotos del suelo y si se tomó muestra. Las muestras y sus fotos se registran dentro de su estrato. La profundidad final se llena con la base del último.
@@ -52,8 +52,11 @@ El repositorio es público. No suba respaldos, archivos de StrataLab, PDF de cli
 | `js/pantallas.js` | Pantallas de inicio, proyecto, plan e hito |
 | `js/sondeo.js` | Estratos, muestras y SPT |
 | `js/fabrica.js` | Litología amarrada al SUCS, origen y guía de fábrica |
+| `js/extrano.js` | Avisa qué suelos conviene mandar al laboratorio y por qué |
+| `js/muestras.js` | Qué pasó con cada muestra y aviso de colapso |
+| `js/plan.js` | Recibe el plan de StrataLab y lista qué llevar |
 | `js/sucs.js` | Clasificación visual INV E-102: paso a paso, nombre del suelo, descripción y suelos similares |
-| `js/navegacion.js` | Botón Atrás, planear, registrar y exportar |
+| `js/navegacion.js` | Botón Atrás, registrar y exportar |
 | `js/respaldo.js` | Importar respaldos y convertir datos viejos |
 | `js/declinacion.js` | Declinación magnética (WMM2025) |
 | `js/orientacion.js` | Rumbo e inclinación con los sensores |
